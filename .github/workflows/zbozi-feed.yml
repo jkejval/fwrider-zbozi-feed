@@ -1,0 +1,30 @@
+name: Feed pro Zbozi.cz
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # kazdou hodinu
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pri chybe (rozbity nebo maly zdrojovy feed) job skonci a docs/zbozi.xml zustane posledni dobra verze
+      - name: Prevod Heureka feedu na Zbozi.cz
+        run: python3 convert.py
+
+      # Denni znacka, aby GitHub po 60 dnech bez zmen nevypnul planovane spousteni
+      - name: Znacka posledniho behu
+        run: date -u +%Y-%m-%d > docs/posledni_beh.txt
+
+      - name: Ulozit zmeny
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || (git commit -m "Aktualizace feedu pro Zbozi.cz" && git push)

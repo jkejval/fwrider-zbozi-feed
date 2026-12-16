@@ -2,7 +2,7 @@ name: Feed pro Zbozi.cz
 
 on:
   schedule:
-    - cron: "17 * * * *"   # kazdou hodinu
+    - cron: "23 7,8,9 * * *"   # rano po aktualizaci Feedyio (kolem 8:00); 3 pokusy, GitHub obcas beh vynecha (cas UTC)
   workflow_dispatch:
 
 permissions:
